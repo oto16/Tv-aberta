@@ -1,4 +1,4 @@
-// versao: 15
+// versao: 16
 (function(){var s=document.createElement('style');s.textContent="\nhtml,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0f0f13;color:#fff;font-family:sans-serif}\n#topo{display:flex;align-items:center;padding:28px 70px 12px}\n#topo img{width:56px;height:56px;border-radius:18px;margin-right:18px}\n#topo b{font-size:36px}\n#dica{margin-left:auto;color:#8a8a94;font-size:22px}\n#destaque{height:250px;margin:0 60px;border-radius:36px;background:linear-gradient(110deg,#3b2270,#1b1b25 70%);display:flex;align-items:center;padding:0 60px}\n#destaque .capa{width:320px;height:160px;display:flex;align-items:center;justify-content:center;margin-right:50px}\n#destaque img{max-width:320px;max-height:160px}\n#dnome{font-size:52px;font-weight:bold}\n#dinfo{font-size:26px;color:#b9b4cc;margin-top:12px}\n#busca{display:none;width:1800px;margin:20px 60px 0;box-sizing:border-box;padding:18px 36px;font-size:30px;border-radius:44px;border:3px solid transparent;background:#22222a;color:#fff;outline:none}\n#busca:focus{border-color:#fff}\n#lista{height:700px;overflow:hidden;padding:0 60px}\nh2{margin:18px 0 4px 10px;font-size:28px}\n.fila{display:flex;overflow:hidden;padding:12px}\n.cartao{flex:0 0 270px;height:165px;margin-right:22px;background:#1d1d25;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:21px;border:3px solid transparent;box-sizing:border-box;transition:transform .15s}\n.cartao img{max-width:170px;max-height:80px;margin-bottom:12px}\n.cartao span{width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.foco{border-color:#fff;background:#2d2550;transform:scale(1.08)}\n#nav{position:fixed;left:560px;bottom:30px;width:800px;display:flex;padding:10px;border-radius:60px;background:rgba(32,32,42,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 40px #000}\n#nav div{flex:1;text-align:center;padding:18px 0;font-size:25px;border-radius:44px;color:#aaaab4}\n#nav .ativa{background:rgba(139,92,246,.4);color:#fff}\n#nav .foco{background:#fff;color:#000;transform:none}\nobject,video{position:absolute;left:0;top:0;width:1920px;height:1080px}\n#player{display:none;position:fixed;left:0;top:0;width:1920px;height:1080px}\n#aviso{position:absolute;left:60px;bottom:60px;padding:20px 36px;border-radius:40px;background:rgba(28,28,36,.85);font-size:30px;z-index:2}\nbody.tocando{background:transparent}\nbody.tocando #tela{display:none}\nbody.tocando #player{display:block}\n#nav{left:460px;width:1000px}\n#previa{display:none;position:static;width:320px;height:180px;object-fit:cover;border-radius:24px}\n#osd{display:none;position:absolute;left:0;bottom:0;width:1920px;box-sizing:border-box;padding:180px 80px 50px;background:linear-gradient(transparent,#000 75%);z-index:3}\n#osd h1{margin:0;font-size:52px}#osd p{font-size:26px;color:#ccc}\n.bts{display:flex}.bts div{padding:18px 34px;margin-right:18px;border-radius:44px;background:rgba(255,255,255,.16);font-size:28px}\n.bts div.foco{background:#fff;color:#000}\n#perfis{display:none;position:fixed;left:0;top:0;width:1920px;height:1080px;background:#0f0f13;z-index:9;flex-direction:column;align-items:center;justify-content:center}\n#perfis .bts div{width:220px;height:220px;padding:0;display:flex;align-items:center;justify-content:center;text-align:center}";document.head.appendChild(s);document.body.innerHTML="\n<div id=\"tela\">\n  <div id=\"topo\"><img src=\"icon.png\" alt=\"\"><b>Aurora TV</b><div id=\"dica\">OK: assistir &nbsp;\u2022&nbsp; Amarelo: favoritar &nbsp;\u2022&nbsp; Voltar: menu</div></div>\n  <div id=\"destaque\"><div class=\"capa\"><video id=\"previa\" muted></video><img id=\"dlogo\" alt=\"\"></div><div><div id=\"dnome\"></div><div id=\"dinfo\"></div></div></div>\n  <input id=\"busca\" type=\"text\" placeholder=\"Buscar canal\">\n  <div id=\"lista\">Carregando canais...</div>\n  <div id=\"nav\"></div>\n</div>\n<div id=\"player\">\n  <object id=\"av\" type=\"application/avplayer\"></object>\n  <video id=\"video\" autoplay></video>\n  <div id=\"aviso\"></div><div id=\"osd\"><h1 id=\"onome\"></h1><p id=\"oinfo\"></p><div class=\"bts\" id=\"obts\"></div></div>\n</div>\n<div id=\"perfis\"><h1>Quem est\u00e1 assistindo?</h1><div class=\"bts\" id=\"pbts\"></div></div>";})();
 var LISTA = 'https://iptv-org.github.io/iptv/countries/br.m3u';
 var av = window.webapis && webapis.avplay;
@@ -455,7 +455,7 @@ avisar = function (s, fixo) {
   if (outro) menu('Canal fora do ar', [['Assistir ' + outro.nome, function () { sairMenu(); tocar(outro); }], ['Voltar', function () { sairMenu(); fechar(); }]]);
 };
 var destacar3 = destacar;
-destacar = function (c) { if (c && (!cfg.previa || bloq.indexOf(c.url) >= 0 || itensM)) { semPrevia(); destacarBase(c); } else destacar3(c); };
+destacar = function (c) { if (c && (!cfg.previa || bloq.indexOf(c.url) >= 0 || itensM || barrado(c))) { semPrevia(); destacarBase(c); } else destacar3(c); };
 
 // controle remoto: barra em cima, cada fileira lembra a posição, segurar OK abre opções
 var segurando = 0;
@@ -733,7 +733,7 @@ antes = function (e) {
   return antes7(e);
 };
 // versão 8: atualização rápida pela API do GitHub, sem o cache de 5 minutos
-var VERSAO = 15;
+var VERSAO = 16;
 function procurar(avisa) {
   if (!avisa && cfg.auto === false) return;
   var x = new XMLHttpRequest();
@@ -1090,6 +1090,7 @@ if (canais.length) montar();
 // versão 14: guia de programação, a mesma fonte da versão Android
 var GUIA_URL = 'https://marcelinollima.github.io/tv-guia-br/guia.xml';
 var guia = ler3('guia', { t: 0, c: {} }), baixandoGuia = false;
+if (guia.v !== 2) guia.t = 0;
 RECURSOS.push(['guia', 'Guia de programação']);
 function chaveGuia(s) { return String(s || '').split('@')[0].replace(/\s*[(\[].*/, '').trim().toLowerCase(); }
 function semCodigo(s) {
@@ -1124,7 +1125,9 @@ function lerGuia(xml, pronto) {
       var a = dataGuia(ini[1]), z = dataGuia(fim[1]);
       if (z <= agora || a > agora + 864e5) continue;
       var k = chaveGuia(semCodigo(canal[1]));
-      (mapa[k] || (mapa[k] = [])).push([a, z, semCodigo(t[1]).slice(0, 70)]);
+      var v = /<value>([^<]*)<\/value>/.exec(p[2]);
+      v = v ? v[1].replace(/^\s*A(?=\d)|anos|\+|\s/gi, '').toUpperCase() : '';
+      (mapa[k] || (mapa[k] = [])).push([a, z, semCodigo(t[1]).slice(0, 70), /^(L|AL|6|10|12|14|16|18)$/.test(v) ? v : '']);
     }
     setTimeout(parte, 30);
   })();
@@ -1139,7 +1142,7 @@ function baixarGuia() {
     lerGuia(x.responseText, function (mapa) {
       baixandoGuia = false;
       if (!Object.keys(mapa).length) return;
-      guia = { t: Date.now(), c: mapa };
+      guia = { v: 2, t: Date.now(), c: mapa };
       try { localStorage.setItem('guia', JSON.stringify(guia)); } catch (e) {}
       if (!atual && !itensM && !escolhendo && aba !== 1 && filas.length) { pvUrl = ''; focar(); }
     });
@@ -1203,4 +1206,79 @@ var aplicar15 = aplicar;
 aplicar = function () { aplicar15(); baixarGuia(); };
 setTimeout(baixarGuia, 15000);
 setInterval(baixarGuia, 60000);
+// versão 16: lembretes, classificação indicativa e avatar nos perfis
+RECURSOS.push(['lembretes', 'Lembretes de programas'], ['classificacao', 'Filtro por classificação'], ['avatar', 'Avatar nos perfis']);
+function barrado(c) {
+  if (!ligado('classificacao') || !cfg.idade) return false;
+  var p = noAr(c);
+  return !!p && +p[3] > cfg.idade;
+}
+var liberado = '', tocar16 = tocar;
+tocar = function (c) {
+  if (c && liberado !== c.url && barrado(c)) {
+    if (cfg.pin) return comPin(function () { liberado = c.url; tocar(c); });
+    return menu('Acima da classificação', [['Fechar', sairMenu]], 'Crie um PIN dos pais em Ajustes para liberar.');
+  }
+  tocar16(c);
+};
+
+var lembretes = ler3('lembretes', []);
+function guardarLembretes() { guardarBase('lembretes', lembretes); }
+function achar(c, p) { for (var i = 0; i < lembretes.length; i++) if (lembretes[i].u === c.url && lembretes[i].a === p[0]) return i; return -1; }
+programacao = function (c, foco) {
+  var l = programas(c).slice(0, 30), usa = ligado('lembretes');
+  abrirMenu(c.nome, l.map(function (p, n) {
+    var marca = p[0] <= Date.now() ? '● ' : usa && achar(c, p) >= 0 ? '⏰ ' : '';
+    return [marca + hora(p[0]) + '  ' + p[2] + (p[3] ? '  [' + p[3] + ']' : ''), function () {
+      if (!usa || p[0] <= Date.now()) return;
+      var i = achar(c, p);
+      if (i < 0) lembretes.push({ u: c.url, n: p[2], a: p[0] }); else lembretes.splice(i, 1);
+      guardarLembretes(); programacao(c, n);
+    }];
+  }).concat([['Fechar', sairMenu]]), !l.length ? 'Sem programação disponível para este canal.' : usa ? 'OK num programa futuro cria ou apaga o lembrete (com o app aberto).' : 'Programação das próximas horas', foco || 0);
+};
+setInterval(function () {
+  if (!ligado('lembretes') || itensM || escolhendo) return;
+  var agora = Date.now(), antes = lembretes.length;
+  lembretes = lembretes.filter(function (l) { return agora - l.a < 6e5; });
+  if (lembretes.length !== antes) guardarLembretes();
+  lembretes.some(function (l, i) {
+    if (l.a - agora > 60000) return false;
+    var c = porUrl([l.u])[0];
+    lembretes.splice(i, 1); guardarLembretes();
+    if (c) menu('Vai começar: ' + l.n, [['Assistir ' + c.nome, function () { sairMenu(); tocar(c); }], ['Agora não', sairMenu]]);
+    return true;
+  });
+}, 15000);
+
+var AVATARES = ['🙂', '😎', '🦊', '🐱', '🐶', '🦁', '🚀', '⚽', '🎮', '🌟'], avatares = ler3('avatares', {});
+var opcoes16 = opcoes;
+opcoes = function () {
+  return opcoes16().map(function (n, i) { return ligado('avatar') && i < perfis.length ? (avatares[i] || AVATARES[0]) + ' ' + n : n; });
+};
+var ajustes16 = ajustes;
+ajustes = function (f) {
+  ajustes16(f);
+  var extra = [], pos = itensM.length - 1;
+  if (cfg.pin && cfg.idade) itensM.forEach(function (it) {
+    if (it[0] === 'Recursos') { var abrir = it[1]; it[1] = function () { comPin(abrir); }; }
+  });
+  if (ligado('classificacao')) {
+    var n = pos + extra.length;
+    extra.push(['Classificação', function () {
+      comPin(function () { var v = [0, 10, 12, 14, 16]; cfg.idade = v[(v.indexOf(cfg.idade || 0) + 1) % v.length]; liberado = ''; salvar(); ajustes(n); });
+    }, '🔞', cfg.idade ? 'Até ' + cfg.idade + ' anos' : 'Sem limite']);
+  }
+  if (ligado('avatar')) {
+    var m = pos + extra.length;
+    extra.push(['Avatar', function () {
+      avatares[perfil] = AVATARES[(AVATARES.indexOf(avatares[perfil] || AVATARES[0]) + 1) % AVATARES.length];
+      guardarBase('avatares', avatares); ajustes(m);
+    }, avatares[perfil] || AVATARES[0], 'OK troca']);
+  }
+  Array.prototype.splice.apply(itensM, [pos, 0].concat(extra));
+  if (typeof f === 'number') mf = Math.min(f, itensM.length - 1);
+  pintar();
+};
+if (escolhendo) botoes($('pbts'), opcoes(), pf);
 window.appOk && window.appOk();
