@@ -1,4 +1,4 @@
-// versao: 4
+// versao: 6
 (function(){var s=document.createElement('style');s.textContent="\nhtml,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0f0f13;color:#fff;font-family:sans-serif}\n#topo{display:flex;align-items:center;padding:28px 70px 12px}\n#topo img{width:56px;height:56px;border-radius:18px;margin-right:18px}\n#topo b{font-size:36px}\n#dica{margin-left:auto;color:#8a8a94;font-size:22px}\n#destaque{height:250px;margin:0 60px;border-radius:36px;background:linear-gradient(110deg,#3b2270,#1b1b25 70%);display:flex;align-items:center;padding:0 60px}\n#destaque .capa{width:320px;height:160px;display:flex;align-items:center;justify-content:center;margin-right:50px}\n#destaque img{max-width:320px;max-height:160px}\n#dnome{font-size:52px;font-weight:bold}\n#dinfo{font-size:26px;color:#b9b4cc;margin-top:12px}\n#busca{display:none;width:1800px;margin:20px 60px 0;box-sizing:border-box;padding:18px 36px;font-size:30px;border-radius:44px;border:3px solid transparent;background:#22222a;color:#fff;outline:none}\n#busca:focus{border-color:#fff}\n#lista{height:700px;overflow:hidden;padding:0 60px}\nh2{margin:18px 0 4px 10px;font-size:28px}\n.fila{display:flex;overflow:hidden;padding:12px}\n.cartao{flex:0 0 270px;height:165px;margin-right:22px;background:#1d1d25;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:21px;border:3px solid transparent;box-sizing:border-box;transition:transform .15s}\n.cartao img{max-width:170px;max-height:80px;margin-bottom:12px}\n.cartao span{width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.foco{border-color:#fff;background:#2d2550;transform:scale(1.08)}\n#nav{position:fixed;left:560px;bottom:30px;width:800px;display:flex;padding:10px;border-radius:60px;background:rgba(32,32,42,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 40px #000}\n#nav div{flex:1;text-align:center;padding:18px 0;font-size:25px;border-radius:44px;color:#aaaab4}\n#nav .ativa{background:rgba(139,92,246,.4);color:#fff}\n#nav .foco{background:#fff;color:#000;transform:none}\nobject,video{position:absolute;left:0;top:0;width:1920px;height:1080px}\n#player{display:none;position:fixed;left:0;top:0;width:1920px;height:1080px}\n#aviso{position:absolute;left:60px;bottom:60px;padding:20px 36px;border-radius:40px;background:rgba(28,28,36,.85);font-size:30px;z-index:2}\nbody.tocando{background:transparent}\nbody.tocando #tela{display:none}\nbody.tocando #player{display:block}\n#nav{left:460px;width:1000px}\n#previa{display:none;position:static;width:320px;height:180px;object-fit:cover;border-radius:24px}\n#osd{display:none;position:absolute;left:0;bottom:0;width:1920px;box-sizing:border-box;padding:180px 80px 50px;background:linear-gradient(transparent,#000 75%);z-index:3}\n#osd h1{margin:0;font-size:52px}#osd p{font-size:26px;color:#ccc}\n.bts{display:flex}.bts div{padding:18px 34px;margin-right:18px;border-radius:44px;background:rgba(255,255,255,.16);font-size:28px}\n.bts div.foco{background:#fff;color:#000}\n#perfis{display:none;position:fixed;left:0;top:0;width:1920px;height:1080px;background:#0f0f13;z-index:9;flex-direction:column;align-items:center;justify-content:center}\n#perfis .bts div{width:220px;height:220px;padding:0;display:flex;align-items:center;justify-content:center;text-align:center}";document.head.appendChild(s);document.body.innerHTML="\n<div id=\"tela\">\n  <div id=\"topo\"><img src=\"icon.png\" alt=\"\"><b>Aurora TV</b><div id=\"dica\">OK: assistir &nbsp;\u2022&nbsp; Amarelo: favoritar &nbsp;\u2022&nbsp; Voltar: menu</div></div>\n  <div id=\"destaque\"><div class=\"capa\"><video id=\"previa\" muted></video><img id=\"dlogo\" alt=\"\"></div><div><div id=\"dnome\"></div><div id=\"dinfo\"></div></div></div>\n  <input id=\"busca\" type=\"text\" placeholder=\"Buscar canal\">\n  <div id=\"lista\">Carregando canais...</div>\n  <div id=\"nav\"></div>\n</div>\n<div id=\"player\">\n  <object id=\"av\" type=\"application/avplayer\"></object>\n  <video id=\"video\" autoplay></video>\n  <div id=\"aviso\"></div><div id=\"osd\"><h1 id=\"onome\"></h1><p id=\"oinfo\"></p><div class=\"bts\" id=\"obts\"></div></div>\n</div>\n<div id=\"perfis\"><h1>Quem est\u00e1 assistindo?</h1><div class=\"bts\" id=\"pbts\"></div></div>";})();
 var LISTA = 'https://iptv-org.github.io/iptv/countries/br.m3u';
 var av = window.webapis && webapis.avplay;
@@ -332,6 +332,7 @@ function acao() {
 }
 
 window.addEventListener('keydown', function (e) {
+  var ap = document.querySelector('.trilho .foco'); if (e.keyCode === 13 && ap && !itensM && !atual) ap.classList.add('apertado');
   if (antes(e)) return e.stopImmediatePropagation();
   var k = e.keyCode, usou = true;
   if (escolhendo) {
@@ -414,8 +415,8 @@ function ajustes(f) {
     ['Renomear este perfil', renomear],
     ['Testar velocidade (usa 10 MB)', testar],
     ['Procurar atualização', function () { location.reload(); }],
-    ['Novidades', function () { menu('Versão 4', [['Voltar', ajustes]], 'Tela estilo Tizen, blocos ou lista, opções ao segurar OK, PIN dos pais, áudio e legendas, e nova tentativa quando o canal falha.'); }]
-  ], 'Versão 4', f);
+    ['Novidades', function () { menu('Versão 6', [['Voltar', ajustes]], 'Tela estilo Tizen, blocos ou lista, opções ao segurar OK, PIN dos pais, áudio e legendas, e nova tentativa quando o canal falha.'); }]
+  ], 'Versão 6', f);
 }
 function renomear() {
   menu('Nome do perfil', [['OK para salvar', function () {}]]);
@@ -516,7 +517,7 @@ window.addEventListener('keyup', function (e) {
   segurando = 0;
 }, true);
 document.body.classList.toggle('vidro', cfg.vidro);
-if (!ler3('intro3', false)) { guardarBase('intro3', true); menu('Bem-vindo à Aurora TV', [['Começar', sairMenu]], '← leva ao menu. OK assiste. Segure OK para favoritar ou bloquear.'); }
+if (!ler3('intro3', false)) { guardarBase('intro3', true); menu('Bem-vindo à Aurora TV', [['Começar', sairMenu]], '↑ leva ao menu. OK assiste. Segure OK para favoritar ou bloquear.'); }
 function qualidade() {
   if (!cfg.info) return '';
   try { var v = av.getCurrentStreamInfo().filter(function (i) { return i.type === 'VIDEO'; })[0], j = JSON.parse(v.extra_info); return '   ' + j.Width + '×' + j.Height; } catch (e) { return ''; }
@@ -587,6 +588,112 @@ ajustes = function (f) {
   itensM.unshift(['Exibição: ' + (cfg.lista ? 'Lista' : 'Blocos'), function () { cfg.lista = !cfg.lista; salvar(); montar(); ajustes(); }]);
   if (typeof f === 'number') mf = f + 1;
   pintar();
+};
+if (canais.length) montar();
+
+// versão 5: animações no estilo da tela inicial da Tizen
+var st5 = document.createElement('style');
+st5.textContent = '#destaque,#lista{transition:transform .55s cubic-bezier(.2,.8,.2,1)}#lista{overflow:visible}' +
+  '#nav{transition:width .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}' +
+  '.trilho{display:flex;transition:transform .45s cubic-bezier(.2,.8,.2,1)}' +
+  '.trilho .cartao{position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.2,.9,.3,1.25),box-shadow .35s,background .25s}' +
+  '.trilho .foco{transform:scale(1.11);box-shadow:0 22px 44px #000;z-index:2}.trilho .foco.apertado{transform:scale(1.03)}' +
+  '.cartao #previa{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0}' +
+  '.info{height:0;opacity:0;overflow:hidden;padding-left:12px;font-size:34px;transition:height .4s,opacity .4s}.info small{display:block;font-size:22px;color:#aaaab4}.info.ver{height:84px;opacity:1}' +
+  '@keyframes sobe{from{opacity:0;transform:translateY(60px)}}@keyframes surge{from{opacity:0;transform:scale(.94)}}@keyframes some{from{opacity:0}}' +
+  '.bloco{animation:sobe .5s cubic-bezier(.2,.8,.2,1) both}#caixa,#perfis .bts{animation:surge .3s ease-out}#osd{animation:sobe .35s ease-out}#dnome.troca,#dinfo.troca{animation:some .4s}';
+document.head.appendChild(st5);
+
+var previa = $('previa'), capa = previa.parentNode, montar5 = montar, focar4 = focar;
+montar = function () { semPrevia(); capa.appendChild(previa); montar5(); };
+
+focar = function () {
+  if (cfg.lista) { $('destaque').style.transform = $('lista').style.transform = ''; return focar4(); }
+  if (!filas.length && aba !== 1) { naNav = true; navFoco = aba; }
+  linha = Math.max(0, Math.min(linha, filas.length - 1));
+  var f0 = filas[linha];
+  coluna = f0 ? Math.max(0, Math.min(coluna, f0.itens.length - 1)) : 0;
+  var alvo = null;
+  filas.forEach(function (f, i) {
+    if (!f.trilho) {
+      f.bloco.className = 'bloco'; f.bloco.style.animationDelay = Math.min(i, 3) * 70 + 'ms';
+      f.trilho = document.createElement('div'); f.trilho.className = 'trilho'; f.el.appendChild(f.trilho); f.el.style.overflow = 'visible';
+      f.info = document.createElement('div'); f.info.className = 'info'; f.bloco.appendChild(f.info);
+    }
+    var col = i === linha ? coluna : f.col || 0;
+    // os cartões são criados aos poucos, para não pesar na TV
+    while (i < linha + 3 && f.trilho.children.length < Math.min(f.itens.length, col + 14)) {
+      var c = f.itens[f.trilho.children.length], d = document.createElement('div'), n = document.createElement('span');
+      d.className = 'cartao';
+      if (c.logo) { var img = document.createElement('img'); img.src = c.logo; img.onerror = function () { this.style.display = 'none'; }; d.appendChild(img); }
+      n.textContent = c.nome; d.appendChild(n); f.trilho.appendChild(d);
+    }
+    f.trilho.style.transform = 'translateX(' + -Math.max(0, col - (f.passo ? 8 : 3)) * (f.passo || 334) + 'px)';
+    for (var j = 0; j < f.trilho.children.length; j++) {
+      var on = i === linha && j === coluna && !naNav;
+      f.trilho.children[j].className = on ? 'cartao foco' : 'cartao';
+      if (on) alvo = f.trilho.children[j];
+    }
+    var ver = i === linha && linha > 0 && !naNav;
+    f.info.className = ver ? 'info ver' : 'info';
+    if (ver) { f.info.innerHTML = '<span></span><small></small>'; f.info.firstChild.textContent = f.itens[coluna].nome; f.info.lastChild.textContent = f.itens[coluna].grupo + ' • Ao vivo'; }
+    f.bloco.style.opacity = i < linha ? 0 : 1;
+  });
+  var sobe = 0;
+  if (linha > 0) { sobe = $('lista').offsetTop - 40; for (var q = 0; q < linha; q++) sobe += filas[q].bloco.firstChild.offsetHeight + 22 + filas[q].el.offsetHeight; }
+  $('destaque').style.transform = $('lista').style.transform = 'translateY(' + -sobe + 'px)';
+  var c0 = f0 && f0.itens[coluna], onde = linha > 0 && alvo ? alvo : capa;
+  if (previa.parentNode !== onde) { semPrevia(); onde.appendChild(previa); }
+  if (c0 && $('dnome').textContent !== c0.nome) ['dnome', 'dinfo'].forEach(function (id) { var el = $(id); el.className = ''; void el.offsetWidth; el.className = 'troca'; });
+  destacar(c0);
+  $('nav').innerHTML = '';
+  ABAS.forEach(function (n, i) { var d = document.createElement('div'); d.textContent = n; d.className = (i === aba ? 'ativa' : '') + (naNav && i === navFoco ? ' foco' : ''); $('nav').appendChild(d); });
+  $('nav').className = naNav ? 'aberto' : '';
+};
+window.addEventListener('keyup', function () { var f = document.querySelector('.apertado'); if (f) f.classList.remove('apertado'); }, true);
+if (canais.length) montar();
+
+// versão 6: layout da tela inicial da Tizen
+var st6 = document.createElement('style');
+st6.textContent = '#nav,body.vidro #nav,#nav.aberto{left:0;top:0;width:1920px;height:120px;padding:24px 60px;flex-direction:row;justify-content:flex-start;background:linear-gradient(#000b,transparent);box-shadow:none;transition:transform .5s}' +
+  '#nav div,#nav.aberto div{height:72px;margin:0 6px;padding:0 22px;font-size:0;background:rgba(0,0,0,.35)}#nav div:before,#nav.aberto div:before{margin:0}#nav div.ativa{background:rgba(255,255,255,.22)}#nav div.foco{background:#fff}#nav.aberto div.foco{font-size:26px}#nav.aberto div.foco:before{margin-right:16px}' +
+  '#nav div:nth-child(5){order:1}#nav div:nth-child(2){order:2}#nav div:nth-child(6){order:3}#nav div:nth-child(1){order:4;margin-left:auto}#nav div:nth-child(3){order:5}#nav div:nth-child(4){order:6}' +
+  '#destaque{margin:0;height:700px;border-radius:0;padding:0 80px 50px;flex-direction:row;justify-content:flex-start;align-items:flex-end;background:linear-gradient(120deg,#4a1d8f,#171722 75%);overflow:hidden}' +
+  '#destaque .capa{position:absolute;right:0;top:0;width:1244px;height:700px;border-radius:0}#destaque #previa{width:1244px;height:700px;border-radius:0}' +
+  '#destaque .capa:after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(90deg,#2a1850,transparent 45%),linear-gradient(transparent 70%,#0f0f13)}' +
+  '#destaque>div:last-child{position:relative;z-index:1}#dinfo{display:inline-block;margin-top:24px;padding:16px 36px;border-radius:40px;background:#fff;color:#111}' +
+  '#lista{height:1080px;padding:0 0 0 68px}#busca{margin:140px 60px 0 80px;width:1760px}' +
+  '.icones .cartao{flex:0 0 130px;height:130px;border-radius:40px;margin-right:22px}.icones .cartao span{display:none}.icones .cartao img{max-width:96px;max-height:76px;margin:0}';
+document.head.appendChild(st6);
+
+var secoes6 = secoes, montar6 = montar, focar6 = focar, antes6 = antes, ORDEM = [4, 1, 5, 0, 2, 3];
+secoes = function () {
+  var s = secoes6();
+  if (aba !== 0 || cfg.lista || !canais.length) return s;
+  var vistos = porUrl(recentes).slice(0, 6), favs = porUrl(favoritos);
+  return [['Reproduzindo', vistos.length ? vistos : canais.slice(0, 1)], ['Acesso rápido', favs.concat(canais.filter(function (c) { return c.logo && favs.indexOf(c) < 0; })).slice(0, 14)]].concat(s);
+};
+montar = function () {
+  montar6();
+  filas.forEach(function (f) { if (f.bloco.firstChild.textContent === 'Acesso rápido' && !cfg.lista) { f.passo = 152; f.el.classList.add('icones'); } });
+  focar();
+};
+focar = function () {
+  focar6();
+  $('nav').style.transform = linha > 0 && !naNav && !cfg.lista ? 'translateY(-130px)' : '';
+};
+antes = function (e) {
+  var k = e.keyCode;
+  if (itensM || atual || escolhendo || document.activeElement === $('busca') || k < 37 || k > 40) return antes6(e);
+  if (naNav) {
+    var p = ORDEM.indexOf(navFoco);
+    if (k === 37) navFoco = ORDEM[Math.max(0, p - 1)];
+    else if (k === 39) navFoco = ORDEM[Math.min(5, p + 1)];
+    else if (k === 40) { if (filas.length) naNav = false; else if (aba === 1) { naNav = false; $('busca').focus(); } }
+  } else if (k === 38 && linha === 0 && (!cfg.lista || coluna === 0) && aba !== 1) { naNav = true; navFoco = aba; }
+  else if (k === 37 && (cfg.lista ? linha === 0 : coluna === 0)) { e.preventDefault(); return true; }
+  else return antes6(e);
+  e.preventDefault(); focar(); return true;
 };
 if (canais.length) montar();
 window.appOk && window.appOk();
