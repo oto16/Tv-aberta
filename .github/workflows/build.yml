@@ -1,17 +1,37 @@
 name: Gerar APK
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    paths: [app.zip]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with:
+          distribution: temurin
+          java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.7' }
+        with:
+          gradle-version: '8.7'
       - run: unzip app.zip -d projeto
       - run: gradle -p projeto assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: TVAberta-apk
           path: projeto/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publicar para o atualizador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CODIGO=$(grep -oP 'versionCode \K\d+' projeto/app/build.gradle)
+          NOME=$(grep -oP "versionName '\K[^']+" projeto/app/build.gradle)
+          cp projeto/app/build/outputs/apk/debug/app-debug.apk TVAberta.apk
+          if gh release view "v$CODIGO" >/dev/null 2>&1; then
+            gh release upload "v$CODIGO" TVAberta.apk --clobber
+          else
+            gh release create "v$CODIGO" TVAberta.apk --title "Versão $NOME" --notes "TV Aberta $NOME" --latest
+          fi
