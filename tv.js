@@ -1,4 +1,4 @@
-// versao: 12
+// versao: 13
 (function(){var s=document.createElement('style');s.textContent="\nhtml,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0f0f13;color:#fff;font-family:sans-serif}\n#topo{display:flex;align-items:center;padding:28px 70px 12px}\n#topo img{width:56px;height:56px;border-radius:18px;margin-right:18px}\n#topo b{font-size:36px}\n#dica{margin-left:auto;color:#8a8a94;font-size:22px}\n#destaque{height:250px;margin:0 60px;border-radius:36px;background:linear-gradient(110deg,#3b2270,#1b1b25 70%);display:flex;align-items:center;padding:0 60px}\n#destaque .capa{width:320px;height:160px;display:flex;align-items:center;justify-content:center;margin-right:50px}\n#destaque img{max-width:320px;max-height:160px}\n#dnome{font-size:52px;font-weight:bold}\n#dinfo{font-size:26px;color:#b9b4cc;margin-top:12px}\n#busca{display:none;width:1800px;margin:20px 60px 0;box-sizing:border-box;padding:18px 36px;font-size:30px;border-radius:44px;border:3px solid transparent;background:#22222a;color:#fff;outline:none}\n#busca:focus{border-color:#fff}\n#lista{height:700px;overflow:hidden;padding:0 60px}\nh2{margin:18px 0 4px 10px;font-size:28px}\n.fila{display:flex;overflow:hidden;padding:12px}\n.cartao{flex:0 0 270px;height:165px;margin-right:22px;background:#1d1d25;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:21px;border:3px solid transparent;box-sizing:border-box;transition:transform .15s}\n.cartao img{max-width:170px;max-height:80px;margin-bottom:12px}\n.cartao span{width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.foco{border-color:#fff;background:#2d2550;transform:scale(1.08)}\n#nav{position:fixed;left:560px;bottom:30px;width:800px;display:flex;padding:10px;border-radius:60px;background:rgba(32,32,42,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 40px #000}\n#nav div{flex:1;text-align:center;padding:18px 0;font-size:25px;border-radius:44px;color:#aaaab4}\n#nav .ativa{background:rgba(139,92,246,.4);color:#fff}\n#nav .foco{background:#fff;color:#000;transform:none}\nobject,video{position:absolute;left:0;top:0;width:1920px;height:1080px}\n#player{display:none;position:fixed;left:0;top:0;width:1920px;height:1080px}\n#aviso{position:absolute;left:60px;bottom:60px;padding:20px 36px;border-radius:40px;background:rgba(28,28,36,.85);font-size:30px;z-index:2}\nbody.tocando{background:transparent}\nbody.tocando #tela{display:none}\nbody.tocando #player{display:block}\n#nav{left:460px;width:1000px}\n#previa{display:none;position:static;width:320px;height:180px;object-fit:cover;border-radius:24px}\n#osd{display:none;position:absolute;left:0;bottom:0;width:1920px;box-sizing:border-box;padding:180px 80px 50px;background:linear-gradient(transparent,#000 75%);z-index:3}\n#osd h1{margin:0;font-size:52px}#osd p{font-size:26px;color:#ccc}\n.bts{display:flex}.bts div{padding:18px 34px;margin-right:18px;border-radius:44px;background:rgba(255,255,255,.16);font-size:28px}\n.bts div.foco{background:#fff;color:#000}\n#perfis{display:none;position:fixed;left:0;top:0;width:1920px;height:1080px;background:#0f0f13;z-index:9;flex-direction:column;align-items:center;justify-content:center}\n#perfis .bts div{width:220px;height:220px;padding:0;display:flex;align-items:center;justify-content:center;text-align:center}";document.head.appendChild(s);document.body.innerHTML="\n<div id=\"tela\">\n  <div id=\"topo\"><img src=\"icon.png\" alt=\"\"><b>Aurora TV</b><div id=\"dica\">OK: assistir &nbsp;\u2022&nbsp; Amarelo: favoritar &nbsp;\u2022&nbsp; Voltar: menu</div></div>\n  <div id=\"destaque\"><div class=\"capa\"><video id=\"previa\" muted></video><img id=\"dlogo\" alt=\"\"></div><div><div id=\"dnome\"></div><div id=\"dinfo\"></div></div></div>\n  <input id=\"busca\" type=\"text\" placeholder=\"Buscar canal\">\n  <div id=\"lista\">Carregando canais...</div>\n  <div id=\"nav\"></div>\n</div>\n<div id=\"player\">\n  <object id=\"av\" type=\"application/avplayer\"></object>\n  <video id=\"video\" autoplay></video>\n  <div id=\"aviso\"></div><div id=\"osd\"><h1 id=\"onome\"></h1><p id=\"oinfo\"></p><div class=\"bts\" id=\"obts\"></div></div>\n</div>\n<div id=\"perfis\"><h1>Quem est\u00e1 assistindo?</h1><div class=\"bts\" id=\"pbts\"></div></div>";})();
 var LISTA = 'https://iptv-org.github.io/iptv/countries/br.m3u';
 var av = window.webapis && webapis.avplay;
@@ -280,6 +280,7 @@ var pvUrl = '', pvTempo;
 function semPrevia() {
   clearTimeout(pvTempo); pvUrl = '';
   var v = $('previa'); if (v.getAttribute('src')) { v.pause(); v.removeAttribute('src'); v.load(); } v.style.display = 'none';
+  var m = document.querySelector('.capa.tocando'); if (m) m.classList.remove('tocando');
 }
 var destacarBase = destacar;
 destacar = function (c) {
@@ -289,7 +290,7 @@ destacar = function (c) {
   pvUrl = c.url;
   pvTempo = setTimeout(function () {
     var v = $('previa'); v.muted = !cfg.som;
-    v.onplaying = function () { v.style.display = 'block'; $('dlogo').style.display = 'none'; };
+    v.onplaying = function () { v.style.display = 'block'; $('dlogo').style.display = 'none'; if (v.parentNode.className.indexOf('capa') >= 0) v.parentNode.classList.add('tocando'); };
     v.src = c.url; var p = v.play(); if (p) p.catch(function () { v.muted = true; var q = v.play(); if (q) q.catch(function () {}); });
   }, 1500);
 };
@@ -759,7 +760,7 @@ ajustes = function (f) {
 };
 
 // versão 8: atualização rápida pela API do GitHub, sem o cache de 5 minutos
-var VERSAO = 12;
+var VERSAO = 13;
 function procurar(avisa) {
   if (!avisa && cfg.auto === false) return;
   var x = new XMLHttpRequest();
@@ -1075,7 +1076,7 @@ var bsom = document.createElement('div'), noSom = false;
 bsom.id = 'som';
 var st13 = document.createElement('style');
 st13.textContent = '#som{display:inline-block;margin-top:14px;padding:14px 28px;border-radius:36px;background:rgba(0,0,0,.65);font-size:24px;border:3px solid transparent}#som.foco{background:#fff;color:#000}' +
-  '#destaque #som.canto{position:absolute;right:80px;top:600px}.info.ver{height:165px}body.nosom .trilho .foco{transform:none;border-color:transparent}';
+  '#destaque #som.canto{position:absolute;right:70px;top:656px;margin:0}.info.ver{height:165px}body.nosom .trilho .foco{transform:none;border-color:transparent}';
 document.head.appendChild(st13);
 function temSom() { return ligado('botaosom') && ligado('previa') && !cfg.lista && aba !== 1 && !!filas[linha]; }
 function pintarSom() {
@@ -1108,6 +1109,15 @@ antes = function (e) {
   if (usou) { e.preventDefault(); return true; }
   return antes13(e);
 };
+// versão 13: o vídeo da TV ignora máscara e esfumado, então a prévia vira uma janela com moldura e o botão fica fora dela
+var st14 = document.createElement('style');
+st14.textContent = 'body:not(.antigo) #destaque .capa{right:70px;top:130px;width:896px;height:504px;-webkit-mask-image:none}body:not(.antigo) #destaque #previa{width:896px;height:504px}' +
+  'body:not(.antigo) #destaque .capa.tocando{box-shadow:0 0 0 4px rgba(255,255,255,.55),0 24px 60px rgba(0,0,0,.6)}';
+document.head.appendChild(st14);
+var aplicar13 = aplicar;
+aplicar = function () { aplicar13(); document.body.classList.toggle('antigo', !!cfg.antigo); };
+var focar14 = focar;
+focar = function () { document.body.classList.toggle('antigo', !!cfg.antigo); focar14(); };
 aplicar();
 fundoUrl = '';
 if (canais.length) montar();
