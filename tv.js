@@ -1,4 +1,4 @@
-// versao: 9
+// versao: 11
 (function(){var s=document.createElement('style');s.textContent="\nhtml,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0f0f13;color:#fff;font-family:sans-serif}\n#topo{display:flex;align-items:center;padding:28px 70px 12px}\n#topo img{width:56px;height:56px;border-radius:18px;margin-right:18px}\n#topo b{font-size:36px}\n#dica{margin-left:auto;color:#8a8a94;font-size:22px}\n#destaque{height:250px;margin:0 60px;border-radius:36px;background:linear-gradient(110deg,#3b2270,#1b1b25 70%);display:flex;align-items:center;padding:0 60px}\n#destaque .capa{width:320px;height:160px;display:flex;align-items:center;justify-content:center;margin-right:50px}\n#destaque img{max-width:320px;max-height:160px}\n#dnome{font-size:52px;font-weight:bold}\n#dinfo{font-size:26px;color:#b9b4cc;margin-top:12px}\n#busca{display:none;width:1800px;margin:20px 60px 0;box-sizing:border-box;padding:18px 36px;font-size:30px;border-radius:44px;border:3px solid transparent;background:#22222a;color:#fff;outline:none}\n#busca:focus{border-color:#fff}\n#lista{height:700px;overflow:hidden;padding:0 60px}\nh2{margin:18px 0 4px 10px;font-size:28px}\n.fila{display:flex;overflow:hidden;padding:12px}\n.cartao{flex:0 0 270px;height:165px;margin-right:22px;background:#1d1d25;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:21px;border:3px solid transparent;box-sizing:border-box;transition:transform .15s}\n.cartao img{max-width:170px;max-height:80px;margin-bottom:12px}\n.cartao span{width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.foco{border-color:#fff;background:#2d2550;transform:scale(1.08)}\n#nav{position:fixed;left:560px;bottom:30px;width:800px;display:flex;padding:10px;border-radius:60px;background:rgba(32,32,42,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 40px #000}\n#nav div{flex:1;text-align:center;padding:18px 0;font-size:25px;border-radius:44px;color:#aaaab4}\n#nav .ativa{background:rgba(139,92,246,.4);color:#fff}\n#nav .foco{background:#fff;color:#000;transform:none}\nobject,video{position:absolute;left:0;top:0;width:1920px;height:1080px}\n#player{display:none;position:fixed;left:0;top:0;width:1920px;height:1080px}\n#aviso{position:absolute;left:60px;bottom:60px;padding:20px 36px;border-radius:40px;background:rgba(28,28,36,.85);font-size:30px;z-index:2}\nbody.tocando{background:transparent}\nbody.tocando #tela{display:none}\nbody.tocando #player{display:block}\n#nav{left:460px;width:1000px}\n#previa{display:none;position:static;width:320px;height:180px;object-fit:cover;border-radius:24px}\n#osd{display:none;position:absolute;left:0;bottom:0;width:1920px;box-sizing:border-box;padding:180px 80px 50px;background:linear-gradient(transparent,#000 75%);z-index:3}\n#osd h1{margin:0;font-size:52px}#osd p{font-size:26px;color:#ccc}\n.bts{display:flex}.bts div{padding:18px 34px;margin-right:18px;border-radius:44px;background:rgba(255,255,255,.16);font-size:28px}\n.bts div.foco{background:#fff;color:#000}\n#perfis{display:none;position:fixed;left:0;top:0;width:1920px;height:1080px;background:#0f0f13;z-index:9;flex-direction:column;align-items:center;justify-content:center}\n#perfis .bts div{width:220px;height:220px;padding:0;display:flex;align-items:center;justify-content:center;text-align:center}";document.head.appendChild(s);document.body.innerHTML="\n<div id=\"tela\">\n  <div id=\"topo\"><img src=\"icon.png\" alt=\"\"><b>Aurora TV</b><div id=\"dica\">OK: assistir &nbsp;\u2022&nbsp; Amarelo: favoritar &nbsp;\u2022&nbsp; Voltar: menu</div></div>\n  <div id=\"destaque\"><div class=\"capa\"><video id=\"previa\" muted></video><img id=\"dlogo\" alt=\"\"></div><div><div id=\"dnome\"></div><div id=\"dinfo\"></div></div></div>\n  <input id=\"busca\" type=\"text\" placeholder=\"Buscar canal\">\n  <div id=\"lista\">Carregando canais...</div>\n  <div id=\"nav\"></div>\n</div>\n<div id=\"player\">\n  <object id=\"av\" type=\"application/avplayer\"></object>\n  <video id=\"video\" autoplay></video>\n  <div id=\"aviso\"></div><div id=\"osd\"><h1 id=\"onome\"></h1><p id=\"oinfo\"></p><div class=\"bts\" id=\"obts\"></div></div>\n</div>\n<div id=\"perfis\"><h1>Quem est\u00e1 assistindo?</h1><div class=\"bts\" id=\"pbts\"></div></div>";})();
 var LISTA = 'https://iptv-org.github.io/iptv/countries/br.m3u';
 var av = window.webapis && webapis.avplay;
@@ -346,7 +346,7 @@ window.addEventListener('keydown', function (e) {
     } else if (k === 10009) { escolhendo = false; $('perfis').style.display = 'none'; focar(); }
     if (escolhendo) botoes($('pbts'), opcoes(), pf);
   } else if (atual) {
-    var aberto = $('osd').style.display === 'block', n = filas[linha].itens.length;
+    var aberto = $('osd').style.display === 'block', n = vizinhos().length;
     if (k === 10252 || k === 415 || k === 19) { if (k === 10252 || (k === 19) !== pausado) pausar(); mostrar(); }
     else if (k === 413) fechar();
     else if (k === 10009 || k === 27) { if (aberto) esconder(); else fechar(); }
@@ -357,12 +357,12 @@ window.addEventListener('keydown', function (e) {
       if (k === 37) vz = (vz + n - 1) % n;
       else if (k === 39) vz = (vz + 1) % n;
       else if (k === 38) modo = 'botoes';
-      else if (k === 13) { coluna = vz; tocar(filas[linha].itens[vz]); return e.stopImmediatePropagation(); }
+      else if (k === 13) { tocar(vizinhos()[vz]); return e.stopImmediatePropagation(); }
       mostrar();
     } else {
       if (k === 37) bt = Math.max(0, bt - 1);
       else if (k === 39) bt = Math.min(5, bt + 1);
-      else if (k === 40) { modo = 'canais'; vz = coluna; }
+      else if (k === 40) { modo = 'canais'; vz = vizinhos().indexOf(atual); }
       else if (k === 13) acao();
       if (atual && !(k === 13 && (bt === 0 || bt === 2 || bt === 5))) mostrar();
     }
@@ -759,7 +759,7 @@ ajustes = function (f) {
 };
 
 // versão 8: atualização rápida pela API do GitHub, sem o cache de 5 minutos
-var VERSAO = 9;
+var VERSAO = 11;
 function procurar(avisa) {
   var x = new XMLHttpRequest();
   x.open('GET', 'https://api.github.com/repos/oto16/Tv-aberta/contents/tv.js?ref=main');
@@ -799,7 +799,7 @@ document.head.appendChild(st9);
 var barra = document.createElement('div'); barra.id = 'barra'; $('osd').appendChild(barra);
 
 mostrar = function () {
-  clearTimeout(sumir); var itens = filas[linha].itens;
+  clearTimeout(sumir); var itens = vizinhos();
   $('aviso').style.display = 'none'; $('osd').style.display = 'block';
   $('onome').textContent = atual.nome; $('oinfo').textContent = atual.grupo + qualidade() + (modo === 'botoes' ? '   ·   ↓ Mais canais' : '');
   if (modo === 'botoes') botoes($('obts'), ['⏮', pausado ? '▶' : '❚❚', '⏭', favoritos.indexOf(atual.url) >= 0 ? '★ Favorito' : '☆ Favoritar', cheio ? '⤡ Ajustar' : '⤢ Preencher', '💬 Áudio e legendas'], bt);
@@ -881,4 +881,112 @@ antes = function (e) {
   return antes9(e);
 };
 if (window.tizen && tizen.tvinputdevice) ['0','1','2','3','4','5','6','7','8','9','ColorF0Red','ColorF1Green','ColorF3Blue','Info','Guide','ChannelList'].forEach(function (n) { try { tizen.tvinputdevice.registerKey(n); } catch (e) {} });
+
+// versão 10: fundo desfocado, ajustes no estilo One UI e canais fixados
+var st10 = document.createElement('style');
+st10.textContent = '#tela{position:relative;z-index:0;min-height:1080px}#fundo{position:fixed;left:0;top:0;width:1920px;height:1080px;z-index:-1;opacity:.75}' +
+ '#destaque{background:none}#destaque .capa:after{display:none}#destaque .capa{-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%),linear-gradient(#000 65%,transparent);-webkit-mask-composite:source-in}' +
+ '#menu #caixa.grade{width:1920px;height:1080px;max-height:1080px;border-radius:0;box-sizing:border-box;padding:60px 110px!important;background:rgba(10,10,14,.94);border:0;align-content:flex-start;justify-content:flex-start}' +
+ '#caixa.grade h2{font-size:64px;margin:0 0 50px 14px}#caixa.grade div{width:397px;height:236px;margin:14px;padding:28px 34px;text-align:left;border-radius:44px;background:#1c1c22;font-size:30px;font-weight:bold}' +
+ '#caixa.grade b{width:92px;height:92px;line-height:92px;border-radius:32px;text-align:center;font-size:46px;margin-bottom:26px;color:#fff;background:#3e7bfa}#caixa.grade small{font-size:23px;font-weight:normal;margin-top:6px}' +
+ '#caixa.grade div.foco{background:#fff;color:#111;transform:scale(1.05)}' +
+ ['#3e7bfa', '#8b5cf6', '#14b8a6', '#f43f5e', '#f59e0b', '#06b6d4', '#ef4444', '#22c55e', '#eab308', '#3b82f6', '#a855f7', '#6b7280'].map(function (c, i) { return '#caixa.grade div:nth-of-type(' + (i + 1) + ') b{background:' + c + '}'; }).join('');
+document.head.appendChild(st10);
+
+// desfoque barato: o logo é desenhado bem pequeno e esticado pela TV
+var fundo = document.createElement('canvas'), fundoUrl = '';
+fundo.id = 'fundo'; fundo.width = 24; fundo.height = 14; $('tela').appendChild(fundo);
+function pintarFundo(c) {
+  if (!c || c.url === fundoUrl) return;
+  fundoUrl = c.url;
+  var g = fundo.getContext('2d');
+  var desenhaBase = function () { var d = g.createLinearGradient(0, 0, 24, 14); d.addColorStop(0, '#3b1d78'); d.addColorStop(1, '#0f0f13'); g.fillStyle = d; g.fillRect(0, 0, 24, 14); };
+  desenhaBase();
+  if (!c.logo) return;
+  var img = logos[c.logo] || (logos[c.logo] = new Image());
+  var usar = function () { if (fundoUrl !== c.url || !img.width) return; desenhaBase(); g.globalAlpha = 0.85; g.drawImage(img, 2, 0, 22, 12); g.globalAlpha = 1; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, 24, 14); };
+  if (img.complete && img.width) usar(); else { img.addEventListener('load', usar); if (!img.src) img.src = c.logo; }
+}
+var destacar10 = destacar;
+destacar = function (c) { pintarFundo(c); destacar10(c); };
+
+// canais fixados ficam na primeira fileira, por perfil
+var secoes10 = secoes;
+secoes = function () {
+  var s = secoes10(), fix = aba === 0 ? porUrl(lerChave('fixados')) : [];
+  if (fix.length) s.unshift(['Fixados', fix]);
+  return s;
+};
+var opcoes10 = opcoesCanal;
+opcoesCanal = function (c) {
+  opcoes10(c);
+  var fix = lerChave('fixados'), i = fix.indexOf(c.url);
+  itensM.splice(1, 0, [i < 0 ? '📌 Fixar na primeira linha' : '📌 Desafixar', function () {
+    if (i < 0) fix.push(c.url); else fix.splice(i, 1);
+    guardar('fixados', fix); sairMenu(); if (aba === 0) { linha = coluna = 0; montar(); }
+  }]);
+  pintar();
+};
+if (canais.length) montar();
+
+// versão 11: correções de uso na TV
+function vizinhos() {
+  var f = filas[linha];
+  return f && f.itens.indexOf(atual) >= 0 ? f.itens : canais.indexOf(atual) >= 0 ? canais : todos;
+}
+trocar = function (passo) { var l = vizinhos(); tocar(l[(l.indexOf(atual) + passo + l.length) % l.length]); };
+
+// ícone de carregamento, limite de espera e reconexão
+var st11 = document.createElement('style');
+st11.textContent = '#gira{display:none;position:absolute;left:910px;top:490px;width:80px;height:80px;border:8px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:roda 1s linear infinite}@keyframes roda{to{transform:rotate(360deg)}}';
+document.head.appendChild(st11);
+var gira = document.createElement('div'); gira.id = 'gira'; $('player').appendChild(gira);
+var limite, semRede = false;
+function carregando(sim) {
+  gira.style.display = sim ? 'block' : 'none'; clearTimeout(limite);
+  if (sim) limite = setTimeout(function () { gira.style.display = 'none'; if (atual) avisar('Este canal demorou demais.', true); }, 25000);
+}
+var tocar11 = tocar;
+tocar = function (c) {
+  tocar11(c);
+  if (atual !== c) return;
+  carregando(true);
+  if (av) try {
+    av.setListener({
+      onbufferingstart: function () { carregando(true); }, onbufferingcomplete: function () { carregando(false); },
+      onstreamcompleted: function () { if (atual) tocar(atual); },
+      onerror: function () { avisar('Este canal não abriu.'); },
+      onsubtitlechange: function (d, t) { leg.textContent = t; }
+    });
+  } catch (e) {}
+  else $('video').addEventListener('playing', function () { carregando(false); });
+};
+var avisar11 = avisar;
+avisar = function (s, fixo) {
+  if (atual && s === atual.nome) { carregando(false); tentou = ''; }
+  if (s.indexOf('Este canal') === 0) {
+    carregando(false);
+    // sem internet, o canal não deve ser escondido
+    if (semRede || navigator.onLine === false) return avisar11('Sem internet. Reconectando...', true);
+  }
+  avisar11(s, fixo);
+};
+var fechar11 = fechar;
+fechar = function () { carregando(false); fechar11(); };
+window.addEventListener('offline', function () { semRede = true; if (atual) avisar('Sem internet. Reconectando...', true); });
+window.addEventListener('online', function () { semRede = false; if (atual) tocar(atual); });
+document.addEventListener('visibilitychange', function () { if (document.hidden) { semPrevia(); clearTimeout(segurando); segurando = 0; } });
+
+// Voltar: sobe para o começo, depois vai ao menu, depois pergunta antes de sair
+var antes11 = antes;
+antes = function (e) {
+  if (e.keyCode === 10009 && !itensM && !atual && !escolhendo && document.activeElement !== $('busca')) {
+    if (!naNav && linha > 0) { linha = coluna = 0; focar(); return true; }
+    if (naNav && aba === 0) {
+      menu('Sair da Aurora TV?', [['Continuar assistindo', sairMenu], ['Sair', function () { try { tizen.application.getCurrentApplication().exit(); } catch (x) { sairMenu(); } }]]);
+      return true;
+    }
+  }
+  return antes11(e);
+};
 window.appOk && window.appOk();
