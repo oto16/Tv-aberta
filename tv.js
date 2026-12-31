@@ -1,4 +1,4 @@
-// versao: 8
+// versao: 9
 (function(){var s=document.createElement('style');s.textContent="\nhtml,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0f0f13;color:#fff;font-family:sans-serif}\n#topo{display:flex;align-items:center;padding:28px 70px 12px}\n#topo img{width:56px;height:56px;border-radius:18px;margin-right:18px}\n#topo b{font-size:36px}\n#dica{margin-left:auto;color:#8a8a94;font-size:22px}\n#destaque{height:250px;margin:0 60px;border-radius:36px;background:linear-gradient(110deg,#3b2270,#1b1b25 70%);display:flex;align-items:center;padding:0 60px}\n#destaque .capa{width:320px;height:160px;display:flex;align-items:center;justify-content:center;margin-right:50px}\n#destaque img{max-width:320px;max-height:160px}\n#dnome{font-size:52px;font-weight:bold}\n#dinfo{font-size:26px;color:#b9b4cc;margin-top:12px}\n#busca{display:none;width:1800px;margin:20px 60px 0;box-sizing:border-box;padding:18px 36px;font-size:30px;border-radius:44px;border:3px solid transparent;background:#22222a;color:#fff;outline:none}\n#busca:focus{border-color:#fff}\n#lista{height:700px;overflow:hidden;padding:0 60px}\nh2{margin:18px 0 4px 10px;font-size:28px}\n.fila{display:flex;overflow:hidden;padding:12px}\n.cartao{flex:0 0 270px;height:165px;margin-right:22px;background:#1d1d25;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:21px;border:3px solid transparent;box-sizing:border-box;transition:transform .15s}\n.cartao img{max-width:170px;max-height:80px;margin-bottom:12px}\n.cartao span{width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.foco{border-color:#fff;background:#2d2550;transform:scale(1.08)}\n#nav{position:fixed;left:560px;bottom:30px;width:800px;display:flex;padding:10px;border-radius:60px;background:rgba(32,32,42,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 40px #000}\n#nav div{flex:1;text-align:center;padding:18px 0;font-size:25px;border-radius:44px;color:#aaaab4}\n#nav .ativa{background:rgba(139,92,246,.4);color:#fff}\n#nav .foco{background:#fff;color:#000;transform:none}\nobject,video{position:absolute;left:0;top:0;width:1920px;height:1080px}\n#player{display:none;position:fixed;left:0;top:0;width:1920px;height:1080px}\n#aviso{position:absolute;left:60px;bottom:60px;padding:20px 36px;border-radius:40px;background:rgba(28,28,36,.85);font-size:30px;z-index:2}\nbody.tocando{background:transparent}\nbody.tocando #tela{display:none}\nbody.tocando #player{display:block}\n#nav{left:460px;width:1000px}\n#previa{display:none;position:static;width:320px;height:180px;object-fit:cover;border-radius:24px}\n#osd{display:none;position:absolute;left:0;bottom:0;width:1920px;box-sizing:border-box;padding:180px 80px 50px;background:linear-gradient(transparent,#000 75%);z-index:3}\n#osd h1{margin:0;font-size:52px}#osd p{font-size:26px;color:#ccc}\n.bts{display:flex}.bts div{padding:18px 34px;margin-right:18px;border-radius:44px;background:rgba(255,255,255,.16);font-size:28px}\n.bts div.foco{background:#fff;color:#000}\n#perfis{display:none;position:fixed;left:0;top:0;width:1920px;height:1080px;background:#0f0f13;z-index:9;flex-direction:column;align-items:center;justify-content:center}\n#perfis .bts div{width:220px;height:220px;padding:0;display:flex;align-items:center;justify-content:center;text-align:center}";document.head.appendChild(s);document.body.innerHTML="\n<div id=\"tela\">\n  <div id=\"topo\"><img src=\"icon.png\" alt=\"\"><b>Aurora TV</b><div id=\"dica\">OK: assistir &nbsp;\u2022&nbsp; Amarelo: favoritar &nbsp;\u2022&nbsp; Voltar: menu</div></div>\n  <div id=\"destaque\"><div class=\"capa\"><video id=\"previa\" muted></video><img id=\"dlogo\" alt=\"\"></div><div><div id=\"dnome\"></div><div id=\"dinfo\"></div></div></div>\n  <input id=\"busca\" type=\"text\" placeholder=\"Buscar canal\">\n  <div id=\"lista\">Carregando canais...</div>\n  <div id=\"nav\"></div>\n</div>\n<div id=\"player\">\n  <object id=\"av\" type=\"application/avplayer\"></object>\n  <video id=\"video\" autoplay></video>\n  <div id=\"aviso\"></div><div id=\"osd\"><h1 id=\"onome\"></h1><p id=\"oinfo\"></p><div class=\"bts\" id=\"obts\"></div></div>\n</div>\n<div id=\"perfis\"><h1>Quem est\u00e1 assistindo?</h1><div class=\"bts\" id=\"pbts\"></div></div>";})();
 var LISTA = 'https://iptv-org.github.io/iptv/countries/br.m3u';
 var av = window.webapis && webapis.avplay;
@@ -638,7 +638,7 @@ focar = function () {
     var ver = i === linha && linha > 0 && !naNav;
     f.info.className = ver ? 'info ver' : 'info';
     if (ver) { f.info.innerHTML = '<span></span><small></small>'; f.info.firstChild.textContent = f.itens[coluna].nome; f.info.lastChild.textContent = f.itens[coluna].grupo + ' • Ao vivo'; }
-    f.bloco.style.opacity = i < linha ? 0 : 1;
+    f.bloco.style.visibility = i < linha || i > linha + 3 ? 'hidden' : '';
   });
   var sobe = 0;
   if (linha > 0) { sobe = $('lista').offsetTop - 40; for (var q = 0; q < linha; q++) sobe += filas[q].bloco.firstChild.offsetHeight + 22 + filas[q].el.offsetHeight; }
@@ -647,7 +647,9 @@ focar = function () {
   if (previa.parentNode !== onde) { semPrevia(); onde.appendChild(previa); }
   if (c0 && $('dnome').textContent !== c0.nome) ['dnome', 'dinfo'].forEach(function (id) { var el = $(id); el.className = ''; void el.offsetWidth; el.className = 'troca'; });
   destacar(c0);
-  $('nav').innerHTML = '';
+  var sinal = aba + ':' + (naNav ? navFoco : '-');
+  if ($('nav').getAttribute('data-s') === sinal) return;
+  $('nav').setAttribute('data-s', sinal); $('nav').innerHTML = '';
   ABAS.forEach(function (n, i) { var d = document.createElement('div'); d.textContent = n; d.className = (i === aba ? 'ativa' : '') + (naNav && i === navFoco ? ' foco' : ''); $('nav').appendChild(d); });
   $('nav').className = naNav ? 'aberto' : '';
 };
@@ -757,7 +759,7 @@ ajustes = function (f) {
 };
 
 // versão 8: atualização rápida pela API do GitHub, sem o cache de 5 minutos
-var VERSAO = 8;
+var VERSAO = 9;
 function procurar(avisa) {
   var x = new XMLHttpRequest();
   x.open('GET', 'https://api.github.com/repos/oto16/Tv-aberta/contents/tv.js?ref=main');
@@ -783,4 +785,100 @@ ajustes = function (f) {
 procurar();
 setInterval(procurar, 600000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) procurar(); });
+
+// versão 9: mais leve, player de streaming, ajustes em grade e teclas da TV
+var st9 = document.createElement('style');
+st9.textContent = '#destaque,#lista{transition:transform .22s ease-out;will-change:transform}.bloco,#dnome.troca,#dinfo.troca{animation:none}.trilho{transition:transform .2s ease-out}' +
+ '.trilho .cartao{transition:transform .12s}.trilho .foco{box-shadow:none}.info{transition:none}' +
+ '#osd{height:1080px;padding:0;background:linear-gradient(#000c,transparent 25%,transparent 50%,#000e);animation:none}#onome{position:absolute;left:80px;top:60px}#oinfo{position:absolute;left:80px;top:130px}' +
+ '#aviso{bottom:300px}#barra{position:absolute;left:80px;right:260px;bottom:220px;height:8px;background:#e50914}#barra:after{content:"● AO VIVO";white-space:nowrap;position:absolute;left:100%;top:-13px;margin-left:30px;font-size:26px}' +
+ '#obts{position:absolute;left:80px;bottom:80px}#obts div{background:none;font-size:30px;padding:20px 30px}#obts div.foco{background:#fff}' +
+ '#caixa.grade{width:1500px;display:flex;flex-wrap:wrap;justify-content:center}#caixa.grade h2{width:100%;font-size:44px}#caixa.grade p{display:none}' +
+ '#caixa.grade div{width:320px;height:210px;margin:10px;padding:16px;box-sizing:border-box;background:#2a2a34;border-radius:28px;text-align:center;font-size:25px}#caixa.grade div.foco{background:#fff}#caixa.grade b{display:block;font-size:66px;line-height:96px}#caixa.grade small{display:block;opacity:.6}';
+document.head.appendChild(st9);
+var barra = document.createElement('div'); barra.id = 'barra'; $('osd').appendChild(barra);
+
+mostrar = function () {
+  clearTimeout(sumir); var itens = filas[linha].itens;
+  $('aviso').style.display = 'none'; $('osd').style.display = 'block';
+  $('onome').textContent = atual.nome; $('oinfo').textContent = atual.grupo + qualidade() + (modo === 'botoes' ? '   ·   ↓ Mais canais' : '');
+  if (modo === 'botoes') botoes($('obts'), ['⏮', pausado ? '▶' : '❚❚', '⏭', favoritos.indexOf(atual.url) >= 0 ? '★ Favorito' : '☆ Favoritar', cheio ? '⤡ Ajustar' : '⤢ Preencher', '💬 Áudio e legendas'], bt);
+  else {
+    botoes($('obts'), [0, 1, 2, 3, 4].map(function (i) { return itens[(vz + i) % itens.length].nome.slice(0, 18); }), 0);
+  }
+  if (!pausado) sumir = setTimeout(esconder, 5000);
+};
+
+// ajustes em grade com ícones
+var abrirMenu = menu, pintar9 = pintar;
+pintar = function () {
+  var c = $('caixa'); c.className = tituloM === 'Configurações' ? 'grade' : '';
+  if (!c.className) return pintar9();
+  c.innerHTML = '<h2>Configurações</h2>';
+  itensM.forEach(function (it, i) { var d = document.createElement('div'); d.innerHTML = '<b>' + it[2] + '</b>' + it[0] + '<small>' + it[3] + '</small>'; if (i === mf) d.className = 'foco'; c.appendChild(d); });
+  mn.style.display = 'flex';
+};
+ajustes = function (f) {
+  var liga = function (k, i, depois) { return function () { cfg[k] = !cfg[k]; salvar(); if (depois) depois(); ajustes(i); }; };
+  var sim = function (v) { return v ? 'Ligado' : 'Desligado'; };
+  var tela = function () { st6.disabled = !!cfg.antigo; document.body.classList.toggle('vidro', !!cfg.vidro); $('nav').style.transform = ''; linha = coluna = 0; montar(); };
+  abrirMenu('Configurações', [
+    ['Layout', liga('antigo', 0, tela), '▦', cfg.antigo ? 'Menu lateral' : 'Tizen'],
+    ['Exibição', liga('lista', 1, tela), '☰', cfg.lista ? 'Lista' : 'Blocos'],
+    ['Visual de vidro', liga('vidro', 2, tela), '◇', sim(cfg.vidro)],
+    ['Prévia', liga('previa', 3), '▶', sim(cfg.previa)],
+    ['Preencher tela', liga('preencher', 4), '⤢', sim(cfg.preencher)],
+    ['Qualidade', liga('info', 5), 'ⓘ', sim(cfg.info)],
+    ['Controle dos pais', function () {
+      if (cfg.pin) comPin(function () { cfg.pin = ''; bloq = []; salvar(); ajustes(6); });
+      else pedirPin('Novo PIN', function (p) { cfg.pin = p; salvar(); ajustes(6); });
+    }, '🔒', sim(cfg.pin)],
+    ['Perfil', renomear, '☺', perfis[perfil]],
+    ['Velocidade', testar, '⚡', 'Testar internet'],
+    ['Atualizar', function () { menu('Procurando...', [['Fechar', sairMenu]]); procurar(true); }, '↻', 'Versão ' + VERSAO],
+    ['Canais ocultos', function () { fora = {}; guardarBase('fora', fora); filtrar(); montar(); ajustes(10); }, '👁', Object.keys(fora).length + ' · mostrar'],
+    ['Fechar', sairMenu, '✕', '']
+  ], '', typeof f === 'number' ? f : 0);
+};
+
+// lista salva na TV: abre na hora e só redesenha se mudar
+var guardada = ler3('m3u', ''), montar9 = montar;
+var ler9 = ler;
+ler = function (t) { try { localStorage.setItem('m3u', JSON.stringify(t)); } catch (e) {} if (t === guardada && canais.length) { montar = function () { montar = montar9; }; return canais; } return ler9(t); };
+if (guardada) { canais = ler9(guardada); montar(); }
+// logos ficam na memória; o teste de canais roda uma vez por dia
+var logos = {};
+function aquecer() { canais.slice(0, 80).forEach(function (c) { if (c.logo && !logos[c.logo]) { logos[c.logo] = new Image(); logos[c.logo].src = c.logo; } }); }
+setTimeout(aquecer, 2000);
+var verificar9 = verificar;
+verificar = function () { if (Date.now() - ler3('testado', 0) < 864e5 || atual) return; guardarBase('testado', Date.now()); verificar9(); };
+
+// recursos da TV: números, teclas coloridas, info e tela sempre ligada
+function tela(ligada) { try { webapis.appcommon.setScreenSaver(webapis.appcommon.AppCommonScreenSaverState[ligada ? 'SCREEN_SAVER_ON' : 'SCREEN_SAVER_OFF']); } catch (e) {} }
+var tocar9 = tocar, fechar9 = fechar, digitado = '', espera;
+tocar = function (c) { tela(false); tocar9(c); };
+fechar = function () { tela(true); fechar9(); };
+var antes9 = antes;
+antes = function (e) {
+  var k = e.keyCode;
+  if (itensM && tituloM === 'Configurações' && k >= 37 && k <= 40) {
+    var n = mf + (k === 37 ? -1 : k === 39 ? 1 : k === 38 ? -4 : 4);
+    if (n >= 0 && n < itensM.length) { mf = n; pintar(); } e.preventDefault(); return true;
+  }
+  if (!itensM && !escolhendo && document.activeElement !== $('busca')) {
+    if (k >= 48 && k <= 57) {
+      digitado = (digitado + (k - 48)).slice(-3); clearTimeout(espera);
+      if (atual) avisar('Canal ' + digitado);
+      espera = setTimeout(function () { var c = canais[+digitado - 1]; digitado = ''; if (c) tocar(c); }, 1500); return true;
+    }
+    var c = atual || (filas[linha] && filas[linha].itens[coluna]);
+    if (k === 403 && c) { var i = favoritos.indexOf(c.url); if (i < 0) favoritos.push(c.url); else favoritos.splice(i, 1); guardar('favoritos', favoritos); if (atual) mostrar(); else montar(); return true; }
+    if (k === 404 && atual) { faixas(); return true; }
+    if (k === 405 && c) { opcoesCanal(c); return true; }
+    if (k === 406 || k === 10073) { if (atual) fechar(); listaCanais(); return true; }
+    if ((k === 457 || k === 458) && atual) { bt = 1; mostrar(); return true; }
+  }
+  return antes9(e);
+};
+if (window.tizen && tizen.tvinputdevice) ['0','1','2','3','4','5','6','7','8','9','ColorF0Red','ColorF1Green','ColorF3Blue','Info','Guide','ChannelList'].forEach(function (n) { try { tizen.tvinputdevice.registerKey(n); } catch (e) {} });
 window.appOk && window.appOk();
