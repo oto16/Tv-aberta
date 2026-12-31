@@ -32,6 +32,7 @@ jobs:
           cp projeto/app/build/outputs/apk/debug/app-debug.apk TVAberta.apk
           if gh release view "v$CODIGO" >/dev/null 2>&1; then
             gh release upload "v$CODIGO" TVAberta.apk --clobber
+            gh release edit "v$CODIGO" --notes-file projeto/notas.txt
           else
-            gh release create "v$CODIGO" TVAberta.apk --title "Versão $NOME" --notes "TV Aberta $NOME" --latest
+            gh release create "v$CODIGO" TVAberta.apk --title "Versão $NOME" --notes-file projeto/notas.txt --latest
           fi
